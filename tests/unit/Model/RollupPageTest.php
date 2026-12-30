@@ -11,6 +11,7 @@ namespace Logicbrush\RollupPage\Tests;
 use Logicbrush\RollupPage\Model\RollupPage;
 use Page;
 use SilverStripe\Dev\SapphireTest;
+use SilverStripe\ORM\FieldType\DBHTMLText;
 
 class RollupPageTest extends SapphireTest
 {
@@ -121,11 +122,12 @@ class RollupPageTest extends SapphireTest
 		$page2->write();
 		$page2->publishSingle();
 
-		$this->assertStringContainsString( '<p>Page 1 content</p>', $rollupPage->Content() );
-		$this->assertStringContainsString( '<p>Page 2 content</p>', $rollupPage->Content() );
-		$this->assertStringContainsString( '<div>Page 2 Before Content</div>', $rollupPage->Content() );
-		$this->assertStringContainsString( '<div>Page 2 After Content</div>', $rollupPage->Content() );
-		$this->assertStringNotContainsString( '<a href="' . $page1->Link() . '">Page 1</a>', $rollupPage->Content() );
+		$this->assertInstanceOf( DBHTMLText::class, $rollupPage->relObject( 'Content' ) );
+		$this->assertStringContainsString( '<p>Page 1 content</p>', (string) $rollupPage->Content() );
+		$this->assertStringContainsString( '<p>Page 2 content</p>', (string) $rollupPage->Content() );
+		$this->assertStringContainsString( '<div>Page 2 Before Content</div>', (string) $rollupPage->Content() );
+		$this->assertStringContainsString( '<div>Page 2 After Content</div>', (string) $rollupPage->Content() );
+		$this->assertStringNotContainsString( '<a href="' . $page1->Link() . '">Page 1</a>', (string) $rollupPage->Content() );
 
 		$rollupPage->ShowLinksOnly = 1;
 		$rollupPage->write();
@@ -137,11 +139,11 @@ class RollupPageTest extends SapphireTest
 		$page2->write();
 		$page2->publishSingle();
 
-		$this->assertStringNotContainsString( '<p>Page 1 content</p>', $rollupPage->Content() );
-		$this->assertStringContainsString( '<nav class="rollup-page-navigation-list">', $rollupPage->Content() );
+		$this->assertStringNotContainsString( '<p>Page 1 content</p>', (string) $rollupPage->Content() );
+		$this->assertStringContainsString( '<nav class="rollup-page-navigation-list">', (string) $rollupPage->Content() );
 		$this->assertStringContainsString(
 			'<a href="' . $page1->Link() . '" data-url-segment="' . $page1->URLSegment . '">Page 1</a>',
-			$rollupPage->Content()
+			(string) $rollupPage->Content()
 		);
 
 		$rollupPage->ShowLinksOnly = 2;
@@ -158,16 +160,42 @@ class RollupPageTest extends SapphireTest
 		$rollupPage->write();
 		$rollupPage->publishSingle();
 
-		$this->assertStringContainsString( '<p>Page 1 content</p>', $rollupPage->Content() );
-		$this->assertStringContainsString( '<nav class="rollup-page-navigation-tabs">', $rollupPage->Content() );
+		$this->assertStringContainsString( '<p>Page 1 content</p>', (string) $rollupPage->Content() );
+		$this->assertStringContainsString( '<nav class="rollup-page-navigation-tabs">', (string) $rollupPage->Content() );
 		$this->assertStringContainsString(
 			'<a href="' . $page1->Link() . '" data-url-segment="' . $page1->URLSegment . '">Page 1</a>',
-			$rollupPage->Content()
+			(string) $rollupPage->Content()
 		);
 		$this->assertStringContainsString(
 			'<span>Page 2</span>',
-			$rollupPage->Content()
+			(string) $rollupPage->Content()
 		);
+	}
+
+	public function testNestedRollupContentIsNotRenderedPrematurely(): void {
+		$parent = RollupPage::create( [
+			'Title' => 'Parent',
+			'ShowLinksOnly' => RollupPage::DISPLAY_TABS,
+		] );
+		$parent->write();
+		$child = RollupPage::create( [
+			'Title' => 'Nested child',
+			'Content' => '',
+			'ShowLinksOnly' => RollupPage::DISPLAY_INLINE,
+			'ParentID' => $parent->ID,
+			'ShowInMenus' => true,
+		] );
+		$child->write();
+
+		$content = $parent->Content()->getValue();
+		$this->assertStringContainsString( '<span>Nested child</span>', $content );
+		$this->assertStringNotContainsString( 'rollup-page-content-', $content );
+
+		$child->Content = '<p>[unresolved_shortcode]</p>';
+		$child->write();
+		$content = $parent->Content()->getValue();
+		$this->assertStringContainsString( '<p>[unresolved_shortcode]</p>', $content );
+		$this->assertStringContainsString( 'rollup-page-content-', $content );
 	}
 
 

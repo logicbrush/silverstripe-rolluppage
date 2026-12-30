@@ -23,6 +23,9 @@ This module defines a new page class of type
 page type, all of the children of that instance will have their content
 displayed inline -- "rolled up" -- with the output of the page.
 
+`RollupPage::Content()` returns a Silverstripe `DBHTMLText` object containing
+the combined content. Code that needs a string can cast the result to `string`.
+
 ### Options
 
 #### Rollup Pages

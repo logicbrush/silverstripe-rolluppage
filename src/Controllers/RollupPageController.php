@@ -10,7 +10,6 @@ namespace Logicbrush\RollupPage\Controllers;
 
 use PageController;
 use SilverStripe\View\Requirements;
-use SilverStripe\ORM\FieldType\DBField;
 
 class RollupPageController extends PageController
 {
@@ -42,7 +41,7 @@ class RollupPageController extends PageController
 	public function index() {
 		// return composite.
 		return [
-			'Content' => DBField::create_field( 'HTMLText', $this->Content() ),
+			'Content' => $this->Content(),
 		];
 	}
 

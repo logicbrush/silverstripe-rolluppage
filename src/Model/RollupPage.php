@@ -12,6 +12,8 @@ use Logicbrush\RollupPage\Controllers\RollupPageController;
 use Page;
 use SilverStripe\Forms\OptionsetField;
 use SilverStripe\ORM\ArrayList;
+use SilverStripe\ORM\FieldType\DBField;
+use SilverStripe\ORM\FieldType\DBHTMLText;
 
 class RollupPage extends Page
 {
@@ -102,7 +104,7 @@ class RollupPage extends Page
 	/**
 	 *
 	 * @Metrics( crap = 22 )
-	 * @return unknown
+	 * @return DBHTMLText
 	 */
 	public function Content() {
 		// original content.
@@ -113,6 +115,9 @@ class RollupPage extends Page
 			foreach ( $this->AllChildren() as $index => $child ) {
 				if ( ! $child->NeverRollup ) {
 					$childContent = $child->hasMethod( 'Content' ) ? $child->Content() : $child->Content;
+					if ( $childContent instanceof DBField ) {
+						$childContent = $childContent->getValue();
+					}
 
 					if ( $child->ShowInMenus ) {
 						$content .= '<li' . ( $index === 0 ? ' class="active"' : '' ) . '>';
@@ -134,6 +139,9 @@ class RollupPage extends Page
 			foreach ( $this->AllChildren() as $index => $child ) {
 				if ( ! $child->NeverRollup ) {
 					$childContent = $child->hasMethod( 'Content' ) ? $child->Content() : $child->Content;
+					if ( $childContent instanceof DBField ) {
+						$childContent = $childContent->getValue();
+					}
 					if ( $childContent ) {
 
 						if ( $this->ShowLinksOnly > 0 ) {
@@ -166,7 +174,7 @@ class RollupPage extends Page
 			}
 		}
 
-		return $content;
+		return DBField::create_field( 'HTMLText', $content );
 	}
 
 
