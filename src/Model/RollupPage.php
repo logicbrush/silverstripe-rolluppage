@@ -103,7 +103,7 @@ class RollupPage extends Page
 
 	/**
 	 *
-	 * @Metrics( crap = 22 )
+	 * @Metrics( crap = 24 )
 	 * @return DBHTMLText
 	 */
 	public function Content() {
