@@ -25,6 +25,7 @@ jobs:
         with:
           command: update
             --with silverstripe/framework:^5.0
+            --no-blocking
           php_version: 8.1
           php_extensions: xdebug intl
       - name: Generate Code Coverage
@@ -75,6 +76,7 @@ jobs:
         with:
           command: update
             --with silverstripe/framework:^${{ matrix.silverstripe-version }}
+            --no-blocking
           php_version: ${{ matrix.php-version }}
           php_extensions: intl
       - run: |
